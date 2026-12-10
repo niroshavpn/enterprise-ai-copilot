@@ -1,0 +1,12 @@
+[
+  {"q": "Can I take time off if my grandmother passes away?", "tool": "search_policies", "doc": "Leave Policy"},
+  {"q": "What happens to my vacation if I don't use it all?", "tool": "search_policies", "doc": "Leave Policy"},
+  {"q": "Do I have to come to the office every day?", "tool": "search_policies", "doc": "Remote Work Policy"},
+  {"q": "Someone sent me a weird email asking for my login, what do I do?", "tool": "search_policies", "doc": "IT Security and Password Policy"},
+  {"q": "How long do I have to claim back money I spent on a client lunch?", "tool": "search_policies", "doc": "Expense Reimbursement Policy"},
+  {"q": "Who is allowed to sign a contract for the company?", "tool": "search_policies", "doc": "Procurement Policy"},
+  {"q": "A supplier emailed new bank details, should I update them?", "tool": "search_policies", "doc": "Invoicing and Payments Policy"},
+  {"q": "How many days off do I still have, E1002?", "tool": "get_leave_balance"},
+  {"q": "My monitor is dead, can you log an IT request for E1003?", "tool": "create_it_ticket"},
+  {"q": "Something is wrong with my VPN, please raise it for E1004", "tool": "create_it_ticket"}
+]
