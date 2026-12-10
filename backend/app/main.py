@@ -2,6 +2,7 @@ import time
 import uuid
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import router
 from app.core.logging import log_event, request_id_var, setup_logging
@@ -9,6 +10,13 @@ from app.core.metrics import metrics
 
 setup_logging()
 app = FastAPI(title="Enterprise AI Copilot")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["x-request-id"],
+)
 
 
 @app.middleware("http")
