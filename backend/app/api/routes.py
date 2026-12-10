@@ -2,8 +2,17 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends
 
+from app.agents.graph import run_agent
 from app.api.auth import require_api_key
-from app.api.schemas import ChatRequest, ChatResponse, CitationOut, IngestResponse
+from app.api.schemas import (
+    AgentChatRequest,
+    AgentChatResponse,
+    ChatRequest,
+    ChatResponse,
+    CitationOut,
+    IngestResponse,
+)
+from app.db.models import ChatMessage
 from app.db.session import get_session
 from app.rag.answer import build_extractive_answer
 from app.rag.ingest import ingest_directory
@@ -29,4 +38,19 @@ def chat(req: ChatRequest) -> ChatResponse:
     return ChatResponse(
         answer=result.answer,
         citations=[CitationOut(**c.__dict__) for c in result.citations],
+    )
+
+
+@router.post("/agent/chat", response_model=AgentChatResponse)
+def agent_chat(req: AgentChatRequest) -> AgentChatResponse:
+    state = run_agent(req.session_id, req.message)
+    with get_session() as s:
+        s.add(ChatMessage(session_id=req.session_id, role="user", content=req.message))
+        s.add(ChatMessage(session_id=req.session_id, role="assistant", content=state["answer"]))
+        s.commit()
+    return AgentChatResponse(
+        answer=state["answer"],
+        citations=[CitationOut(**c) for c in state.get("citations", [])],
+        tool_called=state.get("tool_called"),
+        awaiting_confirmation=bool(state.get("pending")),
     )

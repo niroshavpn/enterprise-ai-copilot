@@ -22,3 +22,15 @@ class ChatResponse(BaseModel):
 class IngestResponse(BaseModel):
     documents: int
     chunks: int
+
+
+class AgentChatRequest(BaseModel):
+    session_id: str = Field(min_length=1, max_length=64)
+    message: str = Field(min_length=1, max_length=1000)
+
+
+class AgentChatResponse(BaseModel):
+    answer: str
+    citations: list[CitationOut]
+    tool_called: str | None = None
+    awaiting_confirmation: bool = False
