@@ -10,9 +10,10 @@ from app.api.schemas import (
     ChatRequest,
     ChatResponse,
     CitationOut,
+    FeedbackRequest,
     IngestResponse,
 )
-from app.db.models import ChatMessage
+from app.db.models import ChatMessage, Feedback
 from app.db.session import get_session
 from app.rag.answer import build_extractive_answer
 from app.rag.ingest import ingest_directory
@@ -28,6 +29,14 @@ def ingest() -> IngestResponse:
     with get_session() as session:
         results = ingest_directory(session, POLICY_DIR)
     return IngestResponse(documents=len(results), chunks=sum(results.values()))
+
+
+@router.post("/feedback")
+def feedback(req: FeedbackRequest) -> dict[str, str]:
+    with get_session() as s:
+        s.add(Feedback(session_id=req.session_id, message=req.message, rating=req.rating))
+        s.commit()
+    return {"status": "saved"}
 
 
 @router.post("/chat", response_model=ChatResponse)

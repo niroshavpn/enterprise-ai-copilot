@@ -6,6 +6,12 @@ class ChatRequest(BaseModel):
     top_k: int = Field(default=4, ge=1, le=10)
 
 
+class FeedbackRequest(BaseModel):
+    session_id: str = Field(min_length=1, max_length=64)
+    message: str = Field(min_length=1, max_length=5000)
+    rating: int = Field(ge=-1, le=1)
+
+
 class CitationOut(BaseModel):
     id: int
     document: str
