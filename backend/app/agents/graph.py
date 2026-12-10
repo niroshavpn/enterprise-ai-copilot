@@ -4,6 +4,8 @@ from typing import Any, TypedDict
 from langgraph.graph import END, StateGraph
 
 from app.agents.router import KeywordRouter, Router, extract_employee_code
+from app.core.logging import log_event
+from app.core.metrics import metrics
 from app.db.models import ChatSession
 from app.db.session import get_session
 from app.rag.answer import build_extractive_answer
@@ -141,4 +143,9 @@ def run_agent(session_id: str, question: str) -> AgentState:
     global _graph
     if _graph is None:
         _graph = build_graph()
-    return _graph.invoke({"session_id": session_id, "question": question})
+    state = _graph.invoke({"session_id": session_id, "question": question})
+    tool = state.get("tool_called")
+    if tool:
+        metrics.record_tool(tool)
+    log_event("agent_run", session_id=session_id, intent=state.get("intent"), tool=tool)
+    return state
