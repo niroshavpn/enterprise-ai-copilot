@@ -20,8 +20,7 @@ def create_it_ticket(
             summary=args.summary,
             priority=args.priority,
             message=(
-                f"I can open a {args.priority} IT ticket: '{args.summary}'. "
-                "Reply 'yes' to confirm."
+                f"I can open a {args.priority} IT ticket: '{args.summary}'. Reply 'yes' to confirm."
             ),
         )
 
